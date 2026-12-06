@@ -22,7 +22,7 @@ targets:
   CueGlide:
     type: application
     platform: iOS
-    deploymentTarget: "26.0"
+    deploymentTarget: "17.0"
     sources:
       - path: CueGlide
     info:
@@ -69,7 +69,7 @@ targets:
   CueGlideTests:
     type: bundle.unit-test
     platform: iOS
-    deploymentTarget: "26.0"
+    deploymentTarget: "17.0"
     sources:
       - path: CueGlideTests
     dependencies:
@@ -83,7 +83,7 @@ targets:
   CueGlideUITests:
     type: bundle.ui-testing
     platform: iOS
-    deploymentTarget: "26.0"
+    deploymentTarget: "17.0"
     sources:
       - path: CueGlideUITests
     dependencies:
