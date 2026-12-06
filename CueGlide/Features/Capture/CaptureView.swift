@@ -106,7 +106,7 @@ struct CaptureView: View {
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
-                .glassEffect(.regular, in: .circle)
+                .background(.ultraThinMaterial, in: Circle())
                 .accessibilityLabel("关闭拍摄")
 
                 if viewModel.isRecording {
@@ -134,7 +134,7 @@ struct CaptureView: View {
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
-                .glassEffect(.regular, in: .circle)
+                .background(.ultraThinMaterial, in: Circle())
                 .accessibilityLabel(forcedOrientation == nil ? "切换为横屏拍摄" : "切换为竖屏拍摄")
 
                 if !viewModel.isAvailable {
@@ -161,7 +161,7 @@ struct CaptureView: View {
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
-                .glassEffect(.regular, in: .circle)
+                .background(.ultraThinMaterial, in: Circle())
                 .accessibilityLabel("切换前后摄像头")
                 .opacity(viewModel.isRecording ? 0.4 : 1)
                 .disabled(viewModel.isRecording)
