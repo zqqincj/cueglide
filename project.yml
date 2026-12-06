@@ -2,7 +2,7 @@ name: CueGlide
 options:
   bundleIdPrefix: com.symi
   deploymentTarget:
-    iOS: "26.0"
+    iOS: "17.0"
   developmentLanguage: zh-Hans
   createIntermediateGroups: true
   groupSortPosition: top
