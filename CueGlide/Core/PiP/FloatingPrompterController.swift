@@ -46,7 +46,6 @@ final class FloatingPrompterController: NSObject {
     override init() {
         super.init()
         displayLayer.videoGravity = .resizeAspect
-        displayLayer.preventsAutomaticBackgroundingDuringVideoPlayback = true
         displayLayer.preventsDisplaySleepDuringVideoPlayback = true
         displayLayer.frame = CGRect(origin: .zero, size: pixelSize)
     }
