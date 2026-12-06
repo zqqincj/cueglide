@@ -2,6 +2,7 @@ import AVKit
 import AVFoundation
 import UIKit
 import Observation
+import os
 
 /// 悬浮提词：把提词画面渲染成视频帧，通过画中画浮窗显示在其他应用之上。
 ///
@@ -33,6 +34,7 @@ final class FloatingPrompterController: NSObject {
     @ObservationIgnored private var position: Double = 0
     @ObservationIgnored private var tokensPerSecond: Double = 3
     @ObservationIgnored private var lastTick = Date()
+    @ObservationIgnored private let log = Logger(subsystem: "com.symi.cueglide", category: "FloatingPiP")
     /// 画布按浮窗的实际显示尺寸来定，这样字号 1:1 呈现，不会在浮窗里缩得看不清。
     @ObservationIgnored private let canvasSize = CGSize(width: 360, height: 640)
     @ObservationIgnored private let pixelSize = CGSize(width: 720, height: 1280)
@@ -44,6 +46,7 @@ final class FloatingPrompterController: NSObject {
     override init() {
         super.init()
         displayLayer.videoGravity = .resizeAspect
+        displayLayer.preventsDisplaySleepDuringVideoPlayback = true
         displayLayer.frame = CGRect(origin: .zero, size: pixelSize)
     }
 
@@ -216,7 +219,10 @@ final class FloatingPrompterController: NSObject {
         // iOS 18 起 AVSampleBufferDisplayLayer 的 status/flush/enqueue 都迁到了
         // sampleBufferRenderer 上，旧接口已废弃。
         let videoRenderer = displayLayer.sampleBufferRenderer
-        if videoRenderer.status == .failed {
+        // Camera.app / background transitions can make the system video decoder unavailable.
+        // In that case AVFoundation requires an explicit flush before accepting new frames.
+        if videoRenderer.requiresFlushToResumeDecoding || videoRenderer.status == .failed {
+            log.warning("PiP renderer needs recovery; status=\\(String(describing: videoRenderer.status), privacy: .public)")
             videoRenderer.flush()
         }
         videoRenderer.enqueue(sampleBuffer)
@@ -228,7 +234,11 @@ final class FloatingPrompterController: NSObject {
 extension FloatingPrompterController: @preconcurrency AVPictureInPictureControllerDelegate {
 
     func pictureInPictureControllerDidStartPictureInPicture(_ controller: AVPictureInPictureController) {
+        // Re-submit the latest frame after the system has completed the PiP transition.
+        lastTick = Date()
+        enqueueFrame(atToken: Int(position))
         state = .running
+        log.info("PiP started; latest frame submitted")
     }
 
     func pictureInPictureControllerDidStopPictureInPicture(_ controller: AVPictureInPictureController) {
