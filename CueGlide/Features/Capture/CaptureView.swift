@@ -106,7 +106,7 @@ struct CaptureView: View {
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
-                .glassEffect(.regular, in: .circle)
+                .background(.ultraThinMaterial, in: Circle())
                 .accessibilityLabel("关闭拍摄")
 
                 if viewModel.isRecording {
@@ -134,7 +134,7 @@ struct CaptureView: View {
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
-                .glassEffect(.regular, in: .circle)
+                .background(.ultraThinMaterial, in: Circle())
                 .accessibilityLabel(forcedOrientation == nil ? "切换为横屏拍摄" : "切换为竖屏拍摄")
 
                 if !viewModel.isAvailable {
@@ -161,7 +161,7 @@ struct CaptureView: View {
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
-                .glassEffect(.regular, in: .circle)
+                .background(.ultraThinMaterial, in: Circle())
                 .accessibilityLabel("切换前后摄像头")
                 .opacity(viewModel.isRecording ? 0.4 : 1)
                 .disabled(viewModel.isRecording)
@@ -413,10 +413,9 @@ private final class PreviewContainer: UIView {
             }
         }
 
-        // 手动锁定优先；否则跟随界面方向。iOS 26 起 interfaceOrientation 废弃，
-        // 用 effectiveGeometry 反映实际生效的方向（含分屏与方向锁定后的结果）。
+        // 手动锁定优先；否则读取当前窗口场景方向（iOS 17 支持）。
         let target = forcedOrientation
-            ?? window?.windowScene?.effectiveGeometry.interfaceOrientation
+            ?? window?.windowScene?.interfaceOrientation
         guard let target, target != lastApplied else { return }
         lastApplied = target
         controller?.updateRotation(interfaceOrientation: target)

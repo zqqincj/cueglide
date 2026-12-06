@@ -223,10 +223,9 @@ final class CameraController: NSObject, @unchecked Sendable {
             connection.isVideoMirrored = false
         }
 
-        Self.supportsDynamicAspectRatio = !device.activeFormat.supportedDynamicAspectRatios.isEmpty
-        log.info(
-            "动态宽高比：\(Self.supportsDynamicAspectRatio, privacy: .public)，可选 \(device.activeFormat.supportedDynamicAspectRatios.map(\.rawValue).joined(separator: ","), privacy: .public)"
-        )
+        // iOS 17 不提供 dynamicAspectRatio API；使用标准视频格式并通过旋转角度切换方向。
+        Self.supportsDynamicAspectRatio = false
+        log.info("当前使用 iOS 17 兼容的标准相机宽高比与旋转方案")
 
         stateLock.lock()
         _position = device.position
@@ -301,10 +300,7 @@ final class CameraController: NSObject, @unchecked Sendable {
                 maxFrameRate: maxRate,
                 supportsHLG: format.isVideoHDRSupported
                     && format.supportedColorSpaces.contains(.HLG_BT2020),
-                supportsDynamicAspectRatio: format.supportedDynamicAspectRatios.contains { ratio in
-                    ratio == AVCaptureDevice.AspectRatio.ratio16x9
-                        || ratio == AVCaptureDevice.AspectRatio.ratio9x16
-                }
+                supportsDynamicAspectRatio: false
             )
         }
         // 默认走 16:9：这是手机视频的标准比例，系统相机录的也是 16:9 / 9:16。
@@ -413,39 +409,9 @@ final class CameraController: NSObject, @unchecked Sendable {
     /// iPhone 17/18 的前置是方形传感器，iOS 26 起提供 `dynamicAspectRatio`，
     /// 相机可以**直接按 16x9 或 9x16 输出**——这是系统相机切换横竖的方式，
     /// 不是把画面旋转 90 度。之前的实现一直在转画面，所以内容永远是歪的。
+    /// iOS 17 没有动态宽高比接口，方向由 AVCaptureConnection 的旋转角度处理。
     private func applyDynamicAspectRatio(_ orientation: UIInterfaceOrientation) {
-        guard !isRecording else { return }
-        guard let device = Self.device(for: position) else { return }
-
-        let supported = device.activeFormat.supportedDynamicAspectRatios
-        guard !supported.isEmpty else {
-            log.info("当前格式不支持 dynamicAspectRatio，退回旋转方式")
-            return
-        }
-
-        let isLandscape = orientation == .landscapeLeft || orientation == .landscapeRight
-        let target: AVCaptureDevice.AspectRatio = isLandscape ? .ratio16x9 : .ratio9x16
-        guard supported.contains(target) else {
-            log.info(
-                "宽高比 \(target.rawValue, privacy: .public) 不在支持列表：\(supported.map(\.rawValue).joined(separator: ","), privacy: .public)"
-            )
-            return
-        }
-        guard device.dynamicAspectRatio != target else { return }
-
-        do {
-            try device.lockForConfiguration()
-            device.setDynamicAspectRatio(target) { _, error in
-                if let error {
-                    Logger(subsystem: "com.symi.cueglide", category: "Camera")
-                        .error("切换宽高比失败：\(error.localizedDescription, privacy: .public)")
-                }
-            }
-            device.unlockForConfiguration()
-            log.info("宽高比切到 \(target.rawValue, privacy: .public)")
-        } catch {
-            log.error("切换宽高比异常：\(error.localizedDescription, privacy: .public)")
-        }
+        // Intentionally no-op on the iOS 17 compatible implementation.
     }
 
     private func applyRotationForCurrentInterface() {

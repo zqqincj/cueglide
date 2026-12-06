@@ -212,7 +212,7 @@ struct PrompterView: View {
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
-                .glassEffect(.regular, in: .circle)
+                .background(.ultraThinMaterial, in: Circle())
                 .accessibilityLabel("关闭提词")
 
                 Spacer()
@@ -227,7 +227,7 @@ struct PrompterView: View {
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
-                .glassEffect(.regular, in: .circle)
+                .background(.ultraThinMaterial, in: Circle())
                 .accessibilityLabel(viewModel.display.mirror == .none ? "开启水平镜像" : "关闭镜像")
                 .accessibilityAddTraits(viewModel.display.mirror == .none ? [] : .isSelected)
             }
@@ -330,7 +330,7 @@ struct PrompterView: View {
             Color(uiColor: viewModel.display.palette.background).opacity(0.72),
             in: .rect(cornerRadius: 22)
         )
-        .glassEffect(.regular, in: .rect(cornerRadius: 22))
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .animation(.smooth(duration: 0.2), value: viewModel.adjustTarget)
         .animation(.smooth(duration: 0.2), value: viewModel.isVoiceActive)
         .sheet(isPresented: $viewModel.showsSettings) {
