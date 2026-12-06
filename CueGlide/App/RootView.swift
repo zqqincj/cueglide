@@ -12,18 +12,21 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            Tab("开拍", systemImage: "record.circle", value: AppTab.home) {
-                HomeView(onOpenTemplates: { tab = .templates })
-            }
-            Tab("台本", systemImage: "doc.text", value: AppTab.scripts) {
-                ScriptListView()
-            }
-            Tab("模板", systemImage: "square.grid.2x2", value: AppTab.templates) {
-                TemplatesView()
-            }
-            Tab("设置", systemImage: "gearshape", value: AppTab.settings) {
-                SettingsView()
-            }
+            HomeView(onOpenTemplates: { tab = .templates })
+                .tabItem { Label("开拍", systemImage: "record.circle") }
+                .tag(AppTab.home)
+
+            ScriptListView()
+                .tabItem { Label("台本", systemImage: "doc.text") }
+                .tag(AppTab.scripts)
+
+            TemplatesView()
+                .tabItem { Label("模板", systemImage: "square.grid.2x2") }
+                .tag(AppTab.templates)
+
+            SettingsView()
+                .tabItem { Label("设置", systemImage: "gearshape") }
+                .tag(AppTab.settings)
         }
         .task {
             cleanStoreIfRequested()
